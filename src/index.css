@@ -8,33 +8,54 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 250 50% 98%;
+    --foreground: 240 10% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 240 10% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 240 10% 15%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 235 85% 60%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 235 85% 70%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 10% 15%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 235 85% 95%;
+    --accent-foreground: 235 85% 60%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 240 6% 90%;
+    --input: 240 6% 95%;
+    --ring: 235 85% 60%;
+
+    /* SQL Syntax Colors */
+    --sql-keyword: 235 85% 60%;
+    --sql-string: 142 76% 36%;
+    --sql-number: 25 70% 50%;
+    --sql-comment: 240 4% 46%;
+    --sql-function: 271 76% 53%;
+
+    /* Custom gradients */
+    --gradient-subtle: linear-gradient(135deg, hsl(250 50% 98%), hsl(240 50% 96%));
+    --gradient-primary: linear-gradient(135deg, hsl(235 85% 60%), hsl(235 85% 70%));
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(240 20% 99%));
+
+    /* Custom shadows */
+    --shadow-soft: 0 2px 20px -4px hsl(240 10% 15% / 0.1);
+    --shadow-medium: 0 8px 40px -8px hsl(240 10% 15% / 0.15);
+    --shadow-glow: 0 0 40px hsl(235 85% 60% / 0.2);
+
+    /* Transitions */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
     --radius: 0.5rem;
 
@@ -100,6 +121,79 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-gradient-to-br from-[hsl(var(--background))] to-[hsl(250_40%_96%)] text-foreground min-h-screen;
+  }
+}
+
+@layer components {
+  /* SQL Syntax Highlighting */
+  .sql-keyword {
+    @apply text-[hsl(var(--sql-keyword))] font-semibold;
+  }
+  
+  .sql-string {
+    @apply text-[hsl(var(--sql-string))];
+  }
+  
+  .sql-number {
+    @apply text-[hsl(var(--sql-number))];
+  }
+  
+  .sql-comment {
+    @apply text-[hsl(var(--sql-comment))] italic;
+  }
+  
+  .sql-function {
+    @apply text-[hsl(var(--sql-function))] font-medium;
+  }
+
+  /* Custom gradients */
+  .gradient-subtle {
+    background: var(--gradient-subtle);
+  }
+  
+  .gradient-primary {
+    background: var(--gradient-primary);
+  }
+  
+  .gradient-card {
+    background: var(--gradient-card);
+  }
+
+  /* Custom shadows */
+  .shadow-soft {
+    box-shadow: var(--shadow-soft);
+  }
+  
+  .shadow-medium {
+    box-shadow: var(--shadow-medium);
+  }
+  
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+
+  /* Smooth transitions */
+  .transition-smooth {
+    transition: var(--transition-smooth);
+  }
+
+  /* Loading animation */
+  .animate-pulse-soft {
+    animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  /* Copy button success state */
+  .copy-success {
+    @apply bg-emerald-500 text-white shadow-glow;
+  }
+}
+
+@keyframes pulse-soft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
   }
 }
