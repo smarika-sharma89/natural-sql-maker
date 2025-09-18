@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+python-dotenv
+neo4j
+google-generativeai
+openai
+neo4j-graphrag
+python-jose[cryptography]
+passlib[bcrypt]

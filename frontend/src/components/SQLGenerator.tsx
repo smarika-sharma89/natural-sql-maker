@@ -6,6 +6,16 @@ import { Copy, Loader2, Send, Database } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { SQLHighlighter } from "./SQLHighlighter";
 
+// API configuration
+const API_BASE_URL = "http://localhost:3001";
+
+interface SQLResponse {
+  success: boolean;
+  sql_query: string;
+  question: string;
+  error?: string;
+}
+
 export const SQLGenerator = () => {
   const [query, setQuery] = useState("");
   const [sqlResult, setSqlResult] = useState("");
@@ -18,25 +28,44 @@ export const SQLGenerator = () => {
     if (!query.trim()) return;
 
     setIsLoading(true);
+    setSqlResult(""); // Clear previous results
     
-    // Simulate API call - replace with actual backend integration
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // Mock SQL generation based on input
-      const mockSQL = generateMockSQL(query);
-      setSqlResult(mockSQL);
-      
-      toast({
-        title: "SQL Generated Successfully",
-        description: "Your query has been converted to SQL.",
+      const response = await fetch(`${API_BASE_URL}/api/generate-sql`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          question: query.trim(),
+        }),
       });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data: SQLResponse = await response.json();
+      
+      if (data.success) {
+        setSqlResult(data.sql_query);
+        toast({
+          title: "SQL Generated Successfully",
+          description: "Your query has been converted to SQL.",
+        });
+      } else {
+        throw new Error(data.error || "Failed to generate SQL");
+      }
     } catch (error) {
+      console.error("Error generating SQL:", error);
       toast({
         title: "Error",
-        description: "Failed to generate SQL. Please try again.",
+        description: error instanceof Error ? error.message : "Failed to generate SQL. Please try again.",
         variant: "destructive",
       });
+      
+      // Show a fallback message
+      setSqlResult("-- Error: Unable to generate SQL query. Please check your backend server and try again.");
     } finally {
       setIsLoading(false);
     }
@@ -59,40 +88,6 @@ export const SQLGenerator = () => {
         variant: "destructive",
       });
     }
-  };
-
-  const generateMockSQL = (input: string): string => {
-    const lowerInput = input.toLowerCase();
-    
-    if (lowerInput.includes("users") || lowerInput.includes("user")) {
-      if (lowerInput.includes("all") || lowerInput.includes("show") || lowerInput.includes("get")) {
-        return "SELECT * FROM users ORDER BY created_at DESC;";
-      }
-      if (lowerInput.includes("count")) {
-        return "SELECT COUNT(*) as total_users FROM users;";
-      }
-      if (lowerInput.includes("active")) {
-        return "SELECT * FROM users WHERE status = 'active' ORDER BY last_login DESC;";
-      }
-    }
-    
-    if (lowerInput.includes("orders") || lowerInput.includes("order")) {
-      if (lowerInput.includes("total") || lowerInput.includes("sum")) {
-        return "SELECT SUM(amount) as total_revenue FROM orders WHERE status = 'completed';";
-      }
-      if (lowerInput.includes("recent") || lowerInput.includes("latest")) {
-        return "SELECT * FROM orders ORDER BY created_at DESC LIMIT 10;";
-      }
-    }
-    
-    if (lowerInput.includes("products") || lowerInput.includes("product")) {
-      if (lowerInput.includes("top") || lowerInput.includes("best")) {
-        return "SELECT p.*, COUNT(oi.product_id) as sales_count FROM products p LEFT JOIN order_items oi ON p.id = oi.product_id GROUP BY p.id ORDER BY sales_count DESC LIMIT 5;";
-      }
-    }
-    
-    // Default response
-    return "SELECT column1, column2, column3 FROM table_name WHERE condition = 'value' ORDER BY column1 ASC;";
   };
 
   return (
@@ -124,7 +119,7 @@ export const SQLGenerator = () => {
               id="query"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="e.g., Show me all active users sorted by registration date"
+              placeholder="e.g., How many projects are there in each tenant?"
               className="min-h-[120px] resize-none text-base leading-relaxed transition-smooth focus:shadow-glow"
               autoFocus
             />
@@ -187,9 +182,9 @@ export const SQLGenerator = () => {
         <h3 className="text-lg font-semibold text-foreground mb-4">Try these examples:</h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            "Show all users from the last 30 days",
-            "Count total orders by status",
-            "Find top 5 best-selling products",
+            "How many projects are there in each tenant?",
+            "What is the total plan budget of project kyarry test?",
+            "Who is the client in project kyarry test?"
           ].map((example, index) => (
             <button
               key={index}
